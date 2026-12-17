@@ -2,6 +2,16 @@
 
 All notable changes to flea-dropbox are listed here.
 
+## 0.5.0 – 2026-12-17
+
+### Changed
+- Requires Flea 0.5.0 or later. All four menu entries now use `when.under` (Flea issue #383), so
+  they appear only inside the Dropbox folder (file menu: every selected item; background menu: the
+  open folder). Before, "Dropbox Selective Sync…" and "View on dropbox.com" also showed elsewhere.
+
+### Added
+- Setting "Dropbox folder" (`syncRoot`) for a Dropbox folder that is not `~/Dropbox`.
+
 ## 0.4.0 – 2026-11-21
 
 ### Added

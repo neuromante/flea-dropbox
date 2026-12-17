@@ -2,6 +2,8 @@
 
 ## Status
 
+**0.5.0 (2026-12-17), not committed yet:** manifest uses `when.under` (Flea #383, shipped in Flea 0.5.0) plus a `syncRoot` setting (`schema` field). Validated with Flea 0.5.1 (`flea plugin validate`, 85 tests). Installed locally by copying manifest.json into the clone; set to `~/Roba/Drop-Oma/Dropbox`. Pending: live check in a Flea window (entries hidden outside Dropbox), then commit, tag v0.5.0, release, `git checkout manifest.json` in the installed clone and `flea plugin update`. Flea 0.5.1 is now a standalone install (`install.sh`), not the pacman package.
+
 **0.4.0 (2026-11-21), released (tag v0.4.0 + GitHub release), verified live by the user on 2026-11-21:** partial selective sync
 (excluded folders expandable from the remote tree in `~/.dropbox/instance*/sync/nucleus.sqlite3`,
 three-state checkbox, loose-files warning, apply with retries and rollback). 85 tests pass; apply

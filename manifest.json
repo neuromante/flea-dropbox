@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.neuromante.flea-dropbox",
   "name": "Dropbox Selective Sync",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "author": "lorenzo nizzi grifi gargiolli",
   "license": "MIT",
   "description": "Choose which Dropbox folders sync to this computer, copy Dropbox links and open items on dropbox.com.",
@@ -13,30 +13,33 @@
       "label": "Exclude from Sync",
       "glyph": "eye-off",
       "menus": ["file"],
-      "when": {"minItems": 1, "maxItems": 512, "folders": true}
+      "when": {"minItems": 1, "maxItems": 512, "folders": true, "under": ["~/Dropbox", {"setting": "syncRoot"}]}
     },
     {
       "id": "manage",
       "label": "Dropbox Selective Sync…",
       "glyph": "cloud-upload",
       "menus": ["file", "background"],
-      "when": {"minItems": 0, "maxItems": 1, "folders": true}
+      "when": {"minItems": 0, "maxItems": 1, "folders": true, "under": ["~/Dropbox", {"setting": "syncRoot"}]}
     },
     {
       "id": "sharelink",
       "label": "Copy Dropbox Link",
       "glyph": "copy",
       "menus": ["file"],
-      "when": {"minItems": 1, "maxItems": 10, "folders": true}
+      "when": {"minItems": 1, "maxItems": 10, "folders": true, "under": ["~/Dropbox", {"setting": "syncRoot"}]}
     },
     {
       "id": "view",
       "label": "View on dropbox.com",
       "glyph": "globe",
       "menus": ["file", "background"],
-      "when": {"minItems": 0, "maxItems": 1, "folders": true}
+      "when": {"minItems": 0, "maxItems": 1, "folders": true, "under": ["~/Dropbox", {"setting": "syncRoot"}]}
     }
   ],
   "access": ["selection", "folder", "notify", "network", "exec:dropbox-cli", "exec:wl-copy", "exec:qml6", "exec:systemd-run", "exec:xdg-open", "exec:notify-send", "exec:fc-match"],
+  "schema": [
+    {"key": "syncRoot", "label": "Dropbox folder", "type": "string", "defaultValue": "", "placeholder": "~/Dropbox", "hint": "Only needed if your Dropbox folder is not ~/Dropbox. Menu entries appear only inside it."}
+  ],
   "entryPoints": {"run": "bin/run"}
 }
