@@ -2,11 +2,13 @@
   "schemaVersion": 1,
   "id": "io.github.neuromante.flea-dropbox",
   "name": "Dropbox Selective Sync",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "author": "lorenzo nizzi grifi gargiolli",
   "license": "MIT",
   "description": "Choose which Dropbox folders sync to this computer, copy Dropbox links and open items on dropbox.com.",
-  "kinds": ["menu-action"],
+  "kinds": ["menu-action", "rail-section"],
+  "railSection": {"title": "Cloud", "refreshSec": 30},
+  "mark": "mark.svg",
   "menuActions": [
     {
       "id": "exclude",

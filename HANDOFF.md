@@ -2,6 +2,8 @@
 
 ## Status
 
+**0.6.0 (2026-12-19), released (tag v0.6.0 + GitHub release), verified live by the user on 2026-12-19 in Flea 0.5.2 (built-in `flea.dropbox` disabled):** added `rail-section` ("Dropbox" under `CLOUD`, 30 s refresh, on/off state from `dropbox-cli status`) and `mark.svg` so Dropbox merges with `flea-gdrive` under one `CLOUD` heading. Validated with `flea plugin validate` and 90 unit tests. Pending: nothing for 0.6.0.
+
 **0.5.0 (2026-12-17), released (tag v0.5.0 + GitHub release), installed in Flea 0.5.1:** manifest uses `when.under` (Flea #383) plus a `syncRoot` setting (`schema` field), set to `~/Roba/Drop-Oma/Dropbox` on this machine. Validated with `flea plugin validate` and 85 tests. Pending: live check that the entries show only inside Dropbox. Flea 0.5.1 is a standalone install (`install.sh`), not the pacman package.
 
 **0.4.0 (2026-11-21), released (tag v0.4.0 + GitHub release), verified live by the user on 2026-11-21:** partial selective sync

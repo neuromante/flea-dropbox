@@ -189,6 +189,7 @@ STRINGS = {
 }
 
 LANG = "en"  # set by hello (or --lang in dialog mode); English until then
+SETTINGS = {}
 
 
 class Refusal(Exception):
@@ -447,14 +448,61 @@ def handle_run(req):
     return {"op": "done", "message": clip(message)}
 
 
+def section_root():
+    """Folder opened by the Cloud rail row: info.json, then syncRoot setting, then ~/Dropbox."""
+    try:
+        root = dropbox_root()
+        if os.path.isdir(root):
+            return root
+    except Refusal:
+        pass
+    raw = SETTINGS.get("syncRoot")
+    if isinstance(raw, str) and raw.strip():
+        candidate = os.path.normpath(os.path.expanduser(raw.strip()))
+        if os.path.isabs(candidate) and os.path.isdir(candidate):
+            return candidate
+    default = os.path.normpath(os.path.expanduser("~/Dropbox"))
+    if os.path.isdir(default):
+        return default
+    return None
+
+
+def dropbox_state():
+    """Rail indicator state from `dropbox-cli status`: "on" while running and not paused."""
+    try:
+        rc, out, _err = run_cli([DBX_CLI, "status"], timeout=2.0)
+    except (subprocess.TimeoutExpired, OSError):
+        return "off"
+    if rc != 0:
+        return "off"
+    text = out.strip().lower()
+    if not text or "isn't running" in text or "not running" in text or "paused" in text:
+        return "off"
+    return "on"
+
+
+def handle_section():
+    path = section_root()
+    if not path:
+        return {"op": "section", "rows": []}
+    return {"op": "section", "rows": [
+        {"id": "dropbox", "label": "Dropbox", "glyph": "cloud", "state": dropbox_state(), "opens": path}
+    ]}
+
+
 def handle_request(req):
     global LANG
     op = req.get("op")
+    if op in ("hello", "settings") and isinstance(req.get("settings"), dict):
+        SETTINGS.clear()
+        SETTINGS.update(req["settings"])
     if op == "hello":
         LANG = normalize_lang(req.get("language"))
         return {"op": "ready", "protocolVersion": PROTOCOL_VERSION}
     if op == "settings":
         return {"op": "done"}
+    if op == "section":
+        return handle_section()
     if op == "run":
         return handle_run(req)
     return {"op": "error", "message": clip(tr("unsupported_op", op=op), 120)}

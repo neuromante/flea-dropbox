@@ -45,6 +45,9 @@ case "$1 $2" in
   "exclude remove")
     exit 0
     ;;
+  "status "*)
+    echo "${FAKE_DBX_STATUS:-Up to date}"
+    ;;
   "sharelink "*)
     echo "https://www.dropbox.com/scl/fo/fake/$(basename "$2")?dl=0"
     ;;
@@ -1008,6 +1011,66 @@ console.log(JSON.stringify(scenarios.map(run)));
         self.assertEqual((r["incl"], r["warn"]), (["X"], []))
         (r2,) = self.run_clicks(["P", "P/O"])  # fully included, then one unticked: partial again
         self.assertEqual((r2["state"]["P"], r2["warn"]), ("partial", ["P"]))
+
+
+class TestSection(unittest.TestCase):
+    def _run_section(self, status_text, info_exists=True, settings=None, sync_root=None, home=None):
+        with tempfile.TemporaryDirectory() as tmp:
+            dbx_dir = os.path.join(tmp, "Dropbox")
+            os.makedirs(dbx_dir)
+            cli = os.path.join(tmp, "dropbox-cli")
+            with open(cli, "w", encoding="utf-8") as fh:
+                fh.write(FAKE_CLI)
+            os.chmod(cli, 0o755)
+            info = os.path.join(tmp, "info.json")
+            if info_exists:
+                with open(info, "w", encoding="utf-8") as fh:
+                    json.dump({"personal": {"path": dbx_dir}}, fh)
+            env = {
+                "PATH": "/usr/bin:/bin",
+                "HOME": home or os.path.join(tmp, "emptyhome"),
+                "FLEA_DROPBOX_CLI": cli,
+                "FLEA_DROPBOX_INFO": info,
+                "FLEA_DROPBOX_NO_SPAWN": "1",
+                "FAKE_DBX_LOG": os.path.join(tmp, "cli.log"),
+                "FAKE_DBX_STATE": os.path.join(tmp, "state"),
+                "FAKE_DBX_STATUS": status_text,
+            }
+            s = Session(env)
+            try:
+                hello = {"op": "hello", "protocolVersion": 1}
+                if settings is not None:
+                    hello["settings"] = settings
+                elif sync_root is not None:
+                    hello["settings"] = {"syncRoot": dbx_dir if sync_root is True else sync_root}
+                self.assertEqual(s.send(hello)["op"], "ready")
+                return s.send({"op": "section"}), dbx_dir
+            finally:
+                s.close()
+
+    def test_section_on_when_up_to_date(self):
+        reply, dbx_dir = self._run_section("Up to date")
+        self.assertEqual(reply, {
+            "op": "section",
+            "rows": [{"id": "dropbox", "label": "Dropbox", "glyph": "cloud", "state": "on", "opens": dbx_dir}],
+        })
+
+    def test_section_off_when_paused(self):
+        reply, _ = self._run_section("Syncing paused")
+        self.assertEqual(reply["rows"][0]["state"], "off")
+
+    def test_section_off_when_not_running(self):
+        reply, _ = self._run_section("Dropbox isn't running!")
+        self.assertEqual(reply["rows"][0]["state"], "off")
+
+    def test_section_falls_back_to_sync_root_setting(self):
+        reply, dbx_dir = self._run_section("Up to date", info_exists=False, sync_root=True)
+        self.assertEqual(reply["rows"][0]["opens"], dbx_dir)
+        self.assertEqual(reply["rows"][0]["state"], "on")
+
+    def test_section_empty_without_info_or_valid_folder(self):
+        reply, _ = self._run_section("Up to date", info_exists=False)
+        self.assertEqual(reply, {"op": "section", "rows": []})
 
 
 if __name__ == "__main__":

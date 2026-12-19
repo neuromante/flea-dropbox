@@ -2,6 +2,14 @@
 
 All notable changes to flea-dropbox are listed here.
 
+## 0.6.0 – 2026-12-19
+
+### Added
+- Rail row "Dropbox" under CLOUD (`rail-section`, refreshes every 30 s) with a Dropbox SVG mark (`mark.svg`).
+  Opens the Dropbox folder (from `~/.dropbox/info.json`, falling back to `syncRoot` or `~/Dropbox`) and shows
+  as off when the Dropbox daemon is stopped or paused. Designed to pair cleanly with `flea-gdrive` under a
+  single `CLOUD` section when the built-in `flea.dropbox` plugin is disabled.
+
 ## 0.5.0 – 2026-12-17
 
 ### Changed

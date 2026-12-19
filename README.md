@@ -15,8 +15,9 @@ The plugin is written in Python (standard library only) and uses `dropbox-cli` a
 have installed. The Dropbox folder is read from `~/.dropbox/info.json`.
 
 This plugin is separate from `flea.dropbox`, the Dropbox plugin built into Flea. The built-in plugin adds a
-Dropbox place in the sidebar and a "send to Dropbox" target. This plugin adds the sync, link and dropbox.com
-actions. The two can be enabled together.
+Dropbox place under `NETWORK` and a "send to Dropbox" target. This plugin adds the sync, link and dropbox.com
+actions plus a **Dropbox** rail row under `CLOUD` (with Dropbox SVG mark and daemon status indicator, so it
+groups cleanly with `flea-gdrive` if you disable `flea.dropbox`).
 
 Menu labels are in English, because Flea manifests are not localized. Runtime texts (replies, notifications and the
 selective-sync window) follow Flea's language: Italian when Flea uses Italian, English otherwise.
